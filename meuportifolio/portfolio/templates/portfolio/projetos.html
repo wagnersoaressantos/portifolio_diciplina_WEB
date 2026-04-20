@@ -1,0 +1,91 @@
+{% extends "core/base.html" %}
+
+{% block title %}Projetos - Meu Portfólio{% endblock %}
+
+{% block header_title %}Meus Projetos{% endblock %}
+
+{% block extra_css %}
+.projeto-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-left: 4px solid #3498db;
+}
+.projeto-card h3 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+.projeto-card .tipo {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    color: white;
+    margin-bottom: 10px;
+}
+.tipo-pessoal { background-color: #27ae60; }
+.tipo-disciplina { background-color: #e67e22; }
+.projeto-card a.link-git {
+    color: #3498db;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 10px;
+}
+.projeto-card a.link-git:hover { text-decoration: underline; }
+.descricao-curta { color: #555; }
+.descricao-completa { display: none; color: #555; }
+.btn-leia-mais {
+    background: none;
+    border: none;
+    color: #3498db;
+    cursor: pointer;
+    font-size: 0.9em;
+    padding: 6px 0;
+    margin-top: 6px;
+    display: block;
+}
+.btn-leia-mais:hover { text-decoration: underline; }
+{% endblock %}
+
+{% block content %}
+{% for item in projetos %}
+<div class="projeto-card">
+    <span class="tipo tipo-{{ item.projeto.tipo }}">
+        {{ item.projeto.get_tipo_display }}
+    </span>
+    <h3>{{ item.projeto.nome }}</h3>
+
+    <div class="descricao-curta">
+        {{ item.projeto.descricao|truncatewords:30 }}
+    </div>
+    <div class="descricao-completa" id="desc-{{ forloop.counter }}">
+        {{ item.descricao_html }}
+    </div>
+    <button class="btn-leia-mais" onclick="toggleDesc({{ forloop.counter }}, this)">
+        Leia mais ▼
+    </button>
+
+    <a class="link-git" href="{{ item.projeto.link_git }}">🔗 {{ item.projeto.link_git }}</a>
+</div>
+{% empty %}
+    <p>Nenhum projeto cadastrado ainda.</p>
+{% endfor %}
+
+<script>
+function toggleDesc(id, btn) {
+    const completa = document.getElementById('desc-' + id);
+    const curta = btn.previousElementSibling.previousElementSibling;
+    if (completa.style.display === 'none' || completa.style.display === '') {
+        completa.style.display = 'block';
+        curta.style.display = 'none';
+        btn.textContent = 'Mostrar menos ▲';
+    } else {
+        completa.style.display = 'none';
+        curta.style.display = 'block';
+        btn.textContent = 'Leia mais ▼';
+    }
+}
+</script>
+{% endblock %}
